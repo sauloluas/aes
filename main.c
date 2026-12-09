@@ -4,7 +4,7 @@
 #include <string.h>
 #include <sys/types.h>
 
-uint8_t key[16] = "0000000000000001";
+uint8_t key[16] = "0000000000a00001";
 
 uint8_t round_keys[176];
 
@@ -50,12 +50,17 @@ uint8_t gf_mul(uint8_t a, uint8_t b) {
 	return r;
 }
 
-uint8_t gf_inv(uint8_t a) {					// naive impl
-	if (a == 0) return 0;					// inv 0 = 0
-	for (int b = 1; b < 256; b++)			// tests each number
-		if (gf_mul(a, (uint8_t)b) == 1)		// tests if mul is 1
-			return (uint8_t)b;				// if so, its inv
-	return 0;								// unreachable
+uint8_t gf_inv(uint8_t a) {
+    if (a == 0) return 0;
+    uint8_t r = a;                      // a¹
+    r = gf_mul(r, r); r = gf_mul(r, a); // a³
+    r = gf_mul(r, r); r = gf_mul(r, a); // a⁷
+    r = gf_mul(r, r); r = gf_mul(r, a); // a¹⁵
+    r = gf_mul(r, r); r = gf_mul(r, a); // a³¹
+    r = gf_mul(r, r); r = gf_mul(r, a); // a⁶³
+    r = gf_mul(r, r); r = gf_mul(r, a); // a¹²⁷
+    r = gf_mul(r, r);                   // a²⁵⁴
+    return r;
 }
 
 uint8_t rotl(uint8_t a, int n) {
